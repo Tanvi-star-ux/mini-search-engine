@@ -1,5 +1,6 @@
 package com.tanvi.searchengine;
 
+import java.util.Collections;
 import java.util.List;
 
 public class Main {
@@ -8,20 +9,21 @@ public class Main {
         System.out.println("Loaded " + docs.size() + " articles");
 
         InvertedIndex index = new InvertedIndex();
-        long start = System.nanoTime();
         index.build(docs);
-        long ms = (System.nanoTime() - start) / 1_000_000;
-        System.out.println("Index built in " + ms + " ms");
 
-        PostingList football = index.search("football");
-        if (football != null) {
-            System.out.println("'football' appears in " + football.size() + " articles");
-        }
+        TfIdfRanker ranker = new TfIdfRanker(index);
+        String[] queries = {"chelsea", "football chelsea", "government"};
 
-        List<Integer> both = index.searchAnd(List.of("football", "chelsea"));
-        System.out.println("'football' AND 'chelsea': " + both.size() + " articles");
-        for (int i = 0; i < Math.min(5, both.size()); i++) {
-            System.out.println(" - " + docs.get(both.get(i)).getTitle());
+        for (String q : queries) {
+            List<SearchResult> results = ranker.rank(q);
+            // Temporary: built-in sort, highest score first. Day 6 replaces this.
+            Collections.sort(results, (a, b) -> Double.compare(b.getScore(), a.getScore()));
+
+            System.out.println("\nQuery: " + q + "  (" + results.size() + " matches)");
+            for (int i = 0; i < Math.min(5, results.size()); i++) {
+                SearchResult r = results.get(i);
+                System.out.printf("%d. [%.4f] %s%n", i + 1, r.getScore(), docs.get(r.getDocId()).getTitle());
+            }
         }
     }
 }
