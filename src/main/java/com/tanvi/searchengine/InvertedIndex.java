@@ -9,6 +9,7 @@ public class InvertedIndex
     private final MyHashMap<String, PostingList> index=new MyHashMap<>();
     private int[] doclength;
     private int totaldoc;
+    private final List<String> vocabulary = new ArrayList<>();
 
     public void build (List<Document>docs)
     {
@@ -26,7 +27,7 @@ public class InvertedIndex
                 {
                     list= new PostingList();
                     index.put(word,list);
-
+                    vocabulary.add(word);
                 }
                 list.add(doc.getId());
             }
@@ -80,4 +81,5 @@ private List<Integer>intersect(List<Integer>ids,PostingList list)
 }
     public int getTotalDocs() { return totaldoc; }
     public int getDocLength(int docId) { return doclength[docId]; }
+    public List<String> getVocabulary() { return vocabulary; }
 }

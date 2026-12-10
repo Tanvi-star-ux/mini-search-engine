@@ -16,8 +16,9 @@ public class PostingList
 private Node head;
     private Node tail;
     private int size;
+    private int totalCount;
     public void add(int docId)
-    {
+    {  totalCount++;
         if(tail!=null && tail.docId==docId)
         {
             tail.count++;
@@ -42,5 +43,5 @@ private Node head;
     }
     public Node gethead(){return head;}
     public int size(){return size;}
-
+    public int getTotalCount() { return totalCount; }
 }
